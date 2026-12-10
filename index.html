@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlowMaison Store — Katalog Produk</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --text: #2c2825;
+      --muted: #7a726b;
+      --accent: #b88655;
+      --accent-hover: #9c6e41;
+      --border: #ebe5de;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--accent);
+    }
+
+    .cart-btn {
+      background: var(--text);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 4rem 5% 3rem;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto 4rem;
+      padding: 0 5%;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #f3ece4;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.8rem;
+      width: fit-content;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    .price {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .btn-add {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .btn-add:hover {
+      background: var(--accent-hover);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">GLOWMAISON</div>
+    <button class="cart-btn" onclick="checkout()">Keranjang (<span id="cart-count">0</span>)</button>
+  </header>
+
+  <section class="hero">
+    <h1>Perawatan Kulit Alami & Minimalis</h1>
+    <p>Koleksi pilihan untuk menjaga kelembapan dan kilau alami kulit Anda setiap hari.</p>
+  </section>
+
+  <main class="container">
+    <div class="grid" id="product-list"></div>
+  </main>
+
+  <footer>
+    &copy; 2026 GlowMaison Store. Di-deploy menggunakan GitHub Pages.
+  </footer>
+
+  <script>
+    const products = [
+      { id: 1, tag: "Best Seller", name: "Hydrating Glow Serum", desc: "Serum ringan dengan Hyaluronic Acid untuk melembapkan kulit kering.", price: 145000 },
+      { id: 2, tag: "Daily Care", name: "Gentle Oat Cleanser", desc: "Pembersih wajah lembut tanpa busa berlebih, aman untuk kulit sensitif.", price: 98000 },
+      { id: 3, tag: "Protection", name: "Daily UV Shield SPF 50", desc: "Tabir surya tanpa whitecast dengan hasil akhir satin yang nyaman.", price: 125000 }
+    ];
+
+    let cart = [];
+
+    const formatRupiah = (angka) => {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(angka);
+    };
+
+    const renderProducts = () => {
+      const container = document.getElementById('product-list');
+      container.innerHTML = products.map(p => `
+        <div class="card">
+          <div>
+            <span class="badge">${p.tag}</span>
+            <h3>${p.name}</h3>
+            <p>${p.desc}</p>
+          </div>
+          <div class="price-row">
+            <span class="price">${formatRupiah(p.price)}</span>
+            <button class="btn-add" onclick="addToCart(${p.id})">+ Tambah</button>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    const addToCart = (id) => {
+      const item = products.find(p => p.id === id);
+      cart.push(item);
+      document.getElementById('cart-count').innerText = cart.length;
+    };
+
+    const checkout = () => {
+      if (cart.length === 0) {
+        alert("Keranjang Anda masih kosong.");
+        return;
+      }
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      alert(`Total belanja (${cart.length} produk): ${formatRupiah(total)}\nTerima kasih telah berbelanja di GlowMaison!`);
+      cart = [];
+      document.getElementById('cart-count').innerText = 0;
+    };
+
+    renderProducts();
+  </script>
+</body>
+</html>
